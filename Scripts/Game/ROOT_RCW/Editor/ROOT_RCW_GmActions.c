@@ -6,24 +6,25 @@ class ROOT_RCW_GmActions
 	static void List(notnull array<string> keys, notnull array<string> labels)
 	{
 		array<string> t = {
-			"rcw_tools", "Add hacking tools (laptop or flash drive)",
+			"rcw_tools", "Add hacking tools",
 			"rcw_rmtools", "Remove hacking tools",
-			"rcw_laptop", "Register hackable laptop",
-			"rcw_doors", "Add hackable doors",
-			"rcw_lights", "Add hackable lights",
-			"rcw_vehicle", "Add hackable vehicle / drone",
+			"rcw_laptop", "Register laptop",
+			"rcw_doors", "Add doors",
+			"rcw_lights", "Add lights",
+			"rcw_vehicle", "Add vehicle / drone",
 			"rcw_database", "Add database file",
 			"rcw_gps", "Add GPS tracker",
 			"rcw_grid", "Add power grid",
 			"rcw_custom", "Add custom device",
-			"rcw_access", "Device access (links / public)",
-			"rcw_copylinks", "Copy device links between laptops",
+			"rcw_access", "Device access",
+			"rcw_copylinks", "Copy device links",
 			"rcw_identifier", "Device identifiers",
 			"rcw_hidden", "Hidden GPS trackers",
-			"rcw_remove", "Remove hackable devices",
-			"rcw_clearlinks", "Clear broken device links",
-			"rcw_costs", "Power costs and settings",
-			"rcw_cipher", "Cipher (encrypt / decrypt text)"
+			"rcw_remove", "Remove devices",
+			"rcw_clearlinks", "Clear broken links",
+			"rcw_costs", "Power costs",
+			"rcw_settings", "Settings",
+			"rcw_cipher", "Cipher"
 		};
 
 		for (int i = 0; i + 1 < t.Count(); i += 2)
@@ -54,7 +55,7 @@ class ROOT_RCW_GmActions
 
 	//------------------------------------------------------------------------------------------------
 	//! GM_QUERY [key, targets, pos] / GM_EXEC [key, targets, pos, values].
-	static void OnRequest(int playerId, int op, array<string> f)
+	static void OnRequest(int playerId, int op, array<string> f, array<RplId> ids = null)
 	{
 		if (!ROOT_AER_GmActions.IsGameMaster(playerId) || f.Count() < 3 || f[0].Length() > 32)
 			return;
@@ -66,6 +67,16 @@ class ROOT_RCW_GmActions
 			IEntity e = ROOT_RCW_Ref.Resolve(eref);
 			if (e && !ents.Contains(e))
 				ents.Insert(e);
+		}
+
+		if (ids)
+		{
+			foreach (RplId id : ids)
+			{
+				RplComponent rpl = RplComponent.Cast(Replication.FindItem(id));
+				if (rpl && rpl.GetEntity() && !ents.Contains(rpl.GetEntity()))
+					ents.Insert(rpl.GetEntity());
+			}
 		}
 
 		vector pos = ROOT_RCW_Ref.Pos(f[2]);
@@ -182,6 +193,7 @@ class ROOT_RCW_GmActions
 
 	// Targets ----------------------------------------------------------------------------------------
 
+	static const float MAX_RADIUS = 500;	//!< Largest radius of area registration (m)
 	static const float NEAREST = 30;	//!< Search range of "nearest to the cursor" (m)
 	protected static int s_iFilter;
 	protected static ref array<IEntity> s_aFound = {};
@@ -199,11 +211,18 @@ class ROOT_RCW_GmActions
 			case ROOT_RCW_EType.VEHICLE:
 			case ROOT_RCW_EType.DRONE: return ROOT_RCW_Vehicles.IsVehicle(e);
 			case ROOT_RCW_EType.GPS: return ChimeraCharacter.Cast(e) != null || ROOT_RCW_Vehicles.IsVehicle(e) || e.FindComponent(SCR_EditableEntityComponent) != null;
-			case ROOT_RCW_EType.POWERGRID: return e.GetParent() == null;
-			case ROOT_RCW_EType.CUSTOM: return e.GetParent() == null;
+			case ROOT_RCW_EType.POWERGRID: return e.GetParent() == null && (e.FindComponent(ROOT_AER_PowerComponent) != null || IsPlaced(e));
+			case ROOT_RCW_EType.CUSTOM: return e.GetParent() == null && IsPlaced(e);
 		}
 
 		return false;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Mission or Game Master object (editable or replicated), not terrain clutter.
+	static bool IsPlaced(IEntity e)
+	{
+		return e.FindComponent(SCR_EditableEntityComponent) != null || e.FindComponent(RplComponent) != null;
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -242,7 +261,7 @@ class ROOT_RCW_GmActions
 
 		s_iFilter = type;
 		s_aFound.Clear();
-		world.QueryEntitiesBySphere(pos, Math.Clamp(range, 1, 2000), Collect, null, EQueryEntitiesFlags.ALL);
+		world.QueryEntitiesBySphere(pos, Math.Clamp(range, 1, MAX_RADIUS), Collect, null, EQueryEntitiesFlags.ALL);
 		if (radius > 0)
 		{
 			foreach (IEntity found : s_aFound)
@@ -280,13 +299,16 @@ class ROOT_RCW_GmActions
 	protected static void DevicesAt(notnull array<IEntity> ents, vector pos, float radius, notnull array<ROOT_RCW_Device> result)
 	{
 		ROOT_RCW_Registry r = ROOT_RCW_Registry.Get();
-		foreach (IEntity e : ents)
+		if (!ents.IsEmpty())
 		{
-			r.FindAllByEntity(e, result);
-		}
+			foreach (IEntity e : ents)
+			{
+				if (e)
+					r.FindAllByEntity(e, result);
+			}
 
-		if (!result.IsEmpty())
 			return;
+		}
 
 		array<ROOT_RCW_Device> all = {};
 		r.List(ROOT_RCW_EType.NONE, all);
@@ -580,9 +602,10 @@ class ROOT_RCW_GmActions
 			}
 
 			case "rcw_costs":
+			case "rcw_settings":
 			{
 				array<string> keys = {};
-				ROOT_RCW_Settings.NumberKeys(keys);
+				SettingKeys(key, keys);
 				foreach (string k : keys)
 				{
 					F(fields, ROOT_AER_EGmField.TEXT, k, s.GetNumber(k).ToString());
@@ -678,7 +701,8 @@ class ROOT_RCW_GmActions
 			case "rcw_hidden": return ExecHidden(v);
 			case "rcw_remove": return ExecRemove(ents, pos, v);
 			case "rcw_clearlinks": return string.Format("%1 broken link(s) removed.", ROOT_RCW_Registry.Get().ClearBrokenLinks());
-			case "rcw_costs": return ExecCosts(v);
+			case "rcw_costs":
+			case "rcw_settings": return ExecCosts(key, v);
 			case "rcw_cipher": return ExecCipher(v);
 		}
 
@@ -976,6 +1000,13 @@ class ROOT_RCW_GmActions
 			if (B(v, 3))
 				r.RevokeCode(dev);
 
+			if (code.IsEmpty() && dev.m_sCode.IsEmpty())
+			{
+				dev.m_bCodeGrants = B(v, 2);
+				count++;
+				continue;
+			}
+
 			string next = dev.m_sCode;
 			if (code == "*")
 				next = "";
@@ -1028,10 +1059,24 @@ class ROOT_RCW_GmActions
 	}
 
 	//------------------------------------------------------------------------------------------------
-	protected static string ExecCosts(notnull array<string> v)
+	//------------------------------------------------------------------------------------------------
+	//! Setting keys of the costs form (keys ending in _cost) or the settings form (the others).
+	protected static void SettingKeys(string form, notnull array<string> keys)
+	{
+		array<string> all = {};
+		ROOT_RCW_Settings.NumberKeys(all);
+		foreach (string k : all)
+		{
+			if (k.EndsWith("_cost") == (form == "rcw_costs"))
+				keys.Insert(k);
+		}
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected static string ExecCosts(string form, notnull array<string> v)
 	{
 		array<string> keys = {};
-		ROOT_RCW_Settings.NumberKeys(keys);
+		SettingKeys(form, keys);
 		ROOT_RCW_Settings settings = ROOT_RCW_SettingsManager.Get();
 		int count;
 		foreach (int i, string k : keys)

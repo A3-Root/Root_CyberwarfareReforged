@@ -38,16 +38,27 @@ class ROOT_RCW_GmClient
 {
 	static const string PICK = "rcw_pick";
 	static const string TRACKER = "rcw_tracker";
-	protected static ref array<string> s_aTargets = {};
+	protected static ref array<string> s_aTargets = {};		//!< Position refs of targets without replication id
+	protected static ref array<RplId> s_aIds = {};			//!< Replication ids of targets
 	protected static string s_sPos;
+	protected static ref array<int> s_aReadOnly = {};		//!< Field indexes not sent back (read only lists)
 
 	//------------------------------------------------------------------------------------------------
 	static void OpenPanel(notnull array<IEntity> ents, vector cursor)
 	{
 		s_aTargets.Clear();
+		s_aIds.Clear();
 		foreach (IEntity e : ents)
 		{
-			s_aTargets.Insert(ROOT_RCW_Ref.Of(e));
+			RplComponent rpl = RplComponent.Cast(e.FindComponent(RplComponent));
+			RplId id = RplId.Invalid();
+			if (rpl)
+				id = Replication.FindItemId(rpl);
+
+			if (id.IsValid())
+				s_aIds.Insert(id);
+			else
+				s_aTargets.Insert(ROOT_RCW_Ref.Of(e));
 		}
 
 		s_sPos = ROOT_RCW_Ref.PosStr(cursor);
@@ -102,20 +113,23 @@ class ROOT_RCW_GmClient
 			string action = values[0];
 			if (!ROOT_RCW_GmActions.HasFields(action))
 			{
-				ROOT_RCW_Net.SendToServer(ROOT_RCW_EOp.GM_EXEC, Head(action) + ROOT_AER_Codec.Sep1());
+				ROOT_RCW_Net.SendToServerIds(ROOT_RCW_EOp.GM_EXEC, s_aIds, Head(action) + ROOT_AER_Codec.Sep1());
 				return;
 			}
 
-			ROOT_RCW_Net.SendToServer(ROOT_RCW_EOp.GM_QUERY, Head(action));
+			ROOT_RCW_Net.SendToServerIds(ROOT_RCW_EOp.GM_QUERY, s_aIds, Head(action));
 			return;
 		}
 
 		foreach (int i, string v : values)
 		{
-			values[i] = ROOT_AER_Codec.Clean(v);
+			if (s_aReadOnly.Contains(i))
+				values[i] = "";
+			else
+				values[i] = ROOT_AER_Codec.Clean(v);
 		}
 
-		ROOT_RCW_Net.SendToServer(ROOT_RCW_EOp.GM_EXEC, Head(key) + ROOT_AER_Codec.Sep1() + ROOT_AER_Codec.JoinSub(values));
+		ROOT_RCW_Net.SendToServerIds(ROOT_RCW_EOp.GM_EXEC, s_aIds, Head(key) + ROOT_AER_Codec.Sep1() + ROOT_AER_Codec.JoinSub(values));
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -129,6 +143,13 @@ class ROOT_RCW_GmClient
 		ROOT_AER_GmField.Unpack(f[2], fields);
 		if (fields.IsEmpty())
 			return;
+
+		s_aReadOnly.Clear();
+		foreach (int i, ROOT_AER_GmField field : fields)
+		{
+			if (field.m_sLabel.Contains("(read only)"))
+				s_aReadOnly.Insert(i);
+		}
 
 		GetGame().GetCallqueue().CallLater(OpenLater, 100, false, f[0], f[1], f[2]);
 	}

@@ -245,6 +245,7 @@ class ROOT_RCW_Registry
 			m_mCodes.Remove(d.m_sCode);
 
 		ROOT_RCW_Doors.Forget(d);
+		ROOT_RCW_Gps.Forget(d);
 		m_mDevices.Remove(d.Key());
 	}
 

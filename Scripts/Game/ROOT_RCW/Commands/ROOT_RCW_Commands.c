@@ -233,36 +233,46 @@ class ROOT_RCW_Cmd_Netscan : ROOT_RCW_ToolCommand
 	{
 		ctx.Out("Scanning network...");
 		ctx.Hold();
-		bool save = !args.IsEmpty() && ROOT_AER_Util.Lower(args[0]) == "export";
-		GetGame().GetCallqueue().CallLater(Finish, 2000, false, ctx, save);
+		ROOT_RCW_NetscanJob job = new ROOT_RCW_NetscanJob();
+		job.m_Ctx = ctx;
+		job.m_bSave = !args.IsEmpty() && ROOT_AER_Util.Lower(args[0]) == "export";
+		job.Schedule(2000);
 	}
+}
 
-	protected void Finish(ROOT_AER_ShellContext ctx, bool save)
+//! Prints the netscan result 2 s after the command (context kept alive by the job).
+class ROOT_RCW_NetscanJob : ROOT_AER_Job
+{
+	ref ROOT_AER_ShellContext m_Ctx;
+	bool m_bSave;
+
+	//------------------------------------------------------------------------------------------------
+	override void Run()
 	{
-		if (ctx.IsCancelled())
+		if (!ROOT_RCW_ToolCommand.Alive(m_Ctx))
 			return;
 
 		array<string> lines = {};
-		ROOT_RCW_Listing.Netscan(ctx.m_Exec, lines);
+		ROOT_RCW_Listing.Netscan(m_Ctx.m_Exec, lines);
 		foreach (string l : lines)
 		{
-			ctx.Out(l);
+			m_Ctx.Out(l);
 		}
 
-		if (save)
+		if (m_bSave)
 		{
 			string err;
-			ROOT_AER_Filesystem fs = ctx.Fs();
-			if (!fs.Exists("/Files"))
+			ROOT_AER_Filesystem fs = m_Ctx.Fs();
+			if (fs && !fs.Exists("/Files"))
 				fs.CreateDir("/Files", "root", "root", 63, err, true);
 
-			if (fs.WriteFile("/Files/netscan.txt", ROOT_AER_Util.JoinFrom(lines, 0, "\n") + "\n", ctx.FsUser(), false, err))
-				ctx.Out("Saved to /Files/netscan.txt");
+			if (fs && fs.WriteFile("/Files/netscan.txt", ROOT_AER_Util.JoinFrom(lines, 0, "\n") + "\n", m_Ctx.FsUser(), false, err))
+				m_Ctx.Out("Saved to /Files/netscan.txt");
 			else
-				ctx.Err("Export failed: " + err);
+				m_Ctx.Err("Export failed: " + err);
 		}
 
-		ctx.Release();
+		m_Ctx.Release();
 	}
 }
 
@@ -292,38 +302,54 @@ class ROOT_RCW_Cmd_Download : ROOT_RCW_ToolCommand
 		float secs = ROOT_RCW_Database.Duration(d, ctx.m_Exec, bytes);
 		ctx.Out(string.Format("Downloading %1 (%2), about %3 s...", ROOT_RCW_Database.FileName(d), ROOT_AER_Util.FormatSize(bytes), Math.Ceil(secs)));
 		ctx.Hold();
-		int steps = Math.Clamp(Math.Ceil(secs), 1, 20);
-		Step(ctx, d.Key(), bytes, 0, steps, secs * 1000 / steps);
+		ROOT_RCW_DownloadJob job = new ROOT_RCW_DownloadJob();
+		job.m_Ctx = ctx;
+		job.m_sKey = d.Key();
+		job.m_iBytes = bytes;
+		job.m_iSteps = Math.Clamp(Math.Ceil(secs), 1, 20);
+		job.m_fStepMs = secs * 1000 / job.m_iSteps;
+		job.Schedule(0);
 	}
+}
 
-	protected void Step(ROOT_AER_ShellContext ctx, string key, int bytes, int done, int steps, float stepMs)
+//! Download progress bar, then the file write (context kept alive by the job).
+class ROOT_RCW_DownloadJob : ROOT_AER_Job
+{
+	ref ROOT_AER_ShellContext m_Ctx;
+	string m_sKey;
+	int m_iBytes;
+	int m_iSteps;
+	int m_iDone;
+	float m_fStepMs;
+
+	//------------------------------------------------------------------------------------------------
+	override void Run()
 	{
-		if (ctx.IsCancelled())
+		if (!ROOT_RCW_ToolCommand.Alive(m_Ctx))
 			return;
 
-		if (done < steps)
+		if (m_iDone < m_iSteps)
 		{
-			int pct = done * 100 / steps;
-			int bars = done * 20 / steps;
-			ctx.Out("[" + ROOT_AER_Util.Repeat("#", bars) + ROOT_AER_Util.Repeat(".", 20 - bars) + "] " + pct.ToString() + "%");
-			GetGame().GetCallqueue().CallLater(Step, stepMs, false, ctx, key, bytes, done + 1, steps, stepMs);
+			int pct = m_iDone * 100 / m_iSteps;
+			int bars = m_iDone * 20 / m_iSteps;
+			m_Ctx.Out("[" + ROOT_AER_Util.Repeat("#", bars) + ROOT_AER_Util.Repeat(".", 20 - bars) + "] " + pct.ToString() + "%");
+			m_iDone++;
+			Schedule(m_fStepMs);
 			return;
 		}
 
-		ROOT_RCW_Device d = ROOT_RCW_Registry.Get().FindKey(key);
-		string reason;
+		ROOT_RCW_Device d = ROOT_RCW_Registry.Get().FindKey(m_sKey);
+		string reason = "Error: database removed.";
 		string path;
 		if (d)
-			path = ROOT_RCW_Database.Write(d, ctx.m_Exec, ctx.FsUser(), bytes, ctx.m_Session.m_iPlayerId, reason);
-		else
-			reason = "Error: database removed.";
+			path = ROOT_RCW_Database.Write(d, m_Ctx.m_Exec, m_Ctx.FsUser(), m_iBytes, m_Ctx.m_Session.m_iPlayerId, reason);
 
 		if (path.IsEmpty())
-			ctx.Err(reason);
+			m_Ctx.Err(reason);
 		else
-			ctx.Out("[####################] 100%. Saved to " + path);
+			m_Ctx.Out("[####################] 100%. Saved to " + path);
 
-		ctx.Release();
+		m_Ctx.Release();
 	}
 }
 

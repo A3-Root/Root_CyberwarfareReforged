@@ -110,6 +110,23 @@ class ROOT_RCW_Gps
 	}
 
 	//------------------------------------------------------------------------------------------------
+	//! Removed tracker: clears its markers on the recipients.
+	static void Forget(ROOT_RCW_Device d)
+	{
+		if (!d || d.m_iType != ROOT_RCW_EType.GPS)
+			return;
+
+		array<int> players = {};
+		Recipients(d, players);
+		foreach (int pid : players)
+		{
+			ROOT_RCW_Net.SendToPlayer(pid, ROOT_RCW_EOp.GPS_REMOVE, "gps" + d.m_iId.ToString());
+		}
+
+		s_mOperators.Remove(d.Key());
+	}
+
+	//------------------------------------------------------------------------------------------------
 	//! Operator plus every player of a recipient faction.
 	protected static void Recipients(ROOT_RCW_Device d, notnull array<int> players)
 	{
@@ -189,7 +206,7 @@ class ROOT_RCW_Gps
 
 		ROOT_RCW_TrackerItemComponent t = ROOT_RCW_TrackerItemComponent.Of(item);
 		ROOT_RCW_Device d = ROOT_RCW_API.AddGpsTracker(target, t.m_sTrackerName, t.m_fTrackTime, t.m_fFrequency, t.m_fLastPing, "", true, false);
-		SCR_EntityHelper.DeleteEntityAndChildren(item);
+		RplComponent.DeleteRplEntity(item, false);
 		if (!d)
 		{
 			ROOT_RCW_Net.Notify(playerId, "Tracker failed.");

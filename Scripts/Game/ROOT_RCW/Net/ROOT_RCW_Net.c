@@ -69,6 +69,24 @@ class ROOT_RCW_Net
 	}
 
 	//------------------------------------------------------------------------------------------------
+	//! Client: message with replication ids of entities (Game Master targets).
+	static void SendToServerIds(ROOT_RCW_EOp op, notnull array<RplId> ids, string data)
+	{
+		SCR_PlayerController pc = SCR_PlayerController.Cast(GetGame().GetPlayerController());
+		if (!pc)
+			return;
+
+		int size = ROOT_AER_Net.CHUNK_SIZE;
+		while (data.Length() > size)
+		{
+			pc.ROOT_RCW_Ask(ROOT_RCW_EOp.CHUNK, data.Substring(0, size));
+			data = data.Substring(size, data.Length() - size);
+		}
+
+		pc.ROOT_RCW_AskIds(op, ids, data);
+	}
+
+	//------------------------------------------------------------------------------------------------
 	//! Server: AER notification to a player.
 	static void Notify(int playerId, string text)
 	{
@@ -78,7 +96,7 @@ class ROOT_RCW_Net
 
 	//------------------------------------------------------------------------------------------------
 	//! Server: message received from a client.
-	static void OnServerReceive(int playerId, int op, string data)
+	static void OnServerReceive(int playerId, int op, string data, array<RplId> ids = null)
 	{
 		if (op == ROOT_RCW_EOp.CHUNK)
 		{
@@ -100,7 +118,7 @@ class ROOT_RCW_Net
 		{
 			case ROOT_RCW_EOp.GM_QUERY:
 			case ROOT_RCW_EOp.GM_EXEC:
-				ROOT_RCW_GmActions.OnRequest(playerId, op, f);
+				ROOT_RCW_GmActions.OnRequest(playerId, op, f, ids);
 				return;
 
 			case ROOT_RCW_EOp.GPS_ITEM:
@@ -162,6 +180,48 @@ modded class SCR_PlayerController
 	protected void RpcAsk_ROOT_RCW(int op, string data)
 	{
 		ROOT_RCW_Net.OnServerReceive(GetPlayerId(), op, data);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	void ROOT_RCW_AskIds(int op, array<RplId> ids, string data)
+	{
+		if (Replication.IsServer())
+		{
+			ROOT_RCW_Net.OnServerReceive(GetPlayerId(), op, data, ids);
+			return;
+		}
+
+		Rpc(RpcAsk_ROOT_RCW_Ids, op, ids, data);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	[RplRpc(RplChannel.Reliable, RplRcver.Server)]
+	protected void RpcAsk_ROOT_RCW_Ids(int op, array<RplId> ids, string data)
+	{
+		if (ids && ids.Count() > 64)
+			return;
+
+		ROOT_RCW_Net.OnServerReceive(GetPlayerId(), op, data, ids);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Server: vehicle physics effect for the owner of the vehicle.
+	void ROOT_RCW_VehicleFx(RplId id, int kind, float value)
+	{
+		if (GetGame().GetPlayerController() == this)
+		{
+			ROOT_RCW_Vehicles.OnFx(id, kind, value);
+			return;
+		}
+
+		Rpc(RpcDo_ROOT_RCW_VehicleFx, id, kind, value);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	[RplRpc(RplChannel.Reliable, RplRcver.Owner)]
+	protected void RpcDo_ROOT_RCW_VehicleFx(RplId id, int kind, float value)
+	{
+		ROOT_RCW_Vehicles.OnFx(id, kind, value);
 	}
 
 	//------------------------------------------------------------------------------------------------

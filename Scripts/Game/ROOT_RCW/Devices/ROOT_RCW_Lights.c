@@ -168,12 +168,56 @@ class ROOT_RCW_Lights
 
 		IEntity e = ROOT_RCW_Ref.Resolve(f[0]);
 		if (e)
+		{
 			Apply(e, f[1] == "1");
+			s_mPending.Remove(f[0]);
+			return;
+		}
+
+		s_mPending.Set(f[0], f[1] == "1");
+		if (!s_bRetrying)
+		{
+			s_bRetrying = true;
+			GetGame().GetCallqueue().CallLater(Retry, 5000, true);
+		}
+	}
+
+	protected static ref map<string, bool> s_mPending = new map<string, bool>();	//!< Client: states of lights not streamed in yet
+	protected static bool s_bRetrying;
+
+	//------------------------------------------------------------------------------------------------
+	//! Client, every 5 s while states are pending: applies them once their object exists here.
+	protected static void Retry()
+	{
+		array<string> done = {};
+		foreach (string pendingRef, bool on : s_mPending)
+		{
+			IEntity e = ROOT_RCW_Ref.Resolve(pendingRef);
+			if (!e)
+				continue;
+
+			Apply(e, on);
+			done.Insert(pendingRef);
+		}
+
+		foreach (string doneRef : done)
+		{
+			s_mPending.Remove(doneRef);
+		}
+
+		if (s_mPending.IsEmpty())
+		{
+			GetGame().GetCallqueue().Remove(Retry);
+			s_bRetrying = false;
+		}
 	}
 
 	//------------------------------------------------------------------------------------------------
 	static void Reset()
 	{
 		s_mState.Clear();
+		s_mPending.Clear();
+		GetGame().GetCallqueue().Remove(Retry);
+		s_bRetrying = false;
 	}
 }

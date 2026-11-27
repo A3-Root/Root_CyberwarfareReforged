@@ -72,6 +72,23 @@ class ROOT_RCW_ToolCommand : ROOT_AER_Command
 	}
 
 	//------------------------------------------------------------------------------------------------
+	//! Delayed output may continue: session open, command not cancelled, executing computer present.
+	//! Otherwise frees the terminal.
+	static bool Alive(ROOT_AER_ShellContext ctx)
+	{
+		if (!ctx)
+			return false;
+
+		if (ctx.m_Session && ctx.m_Session.IsUsable() && ctx.m_Term && !ctx.IsCancelled() && ctx.m_Exec && ctx.m_Exec.GetFilesystem())
+			return true;
+
+		if (ctx.m_Term)
+			ctx.m_Term.m_bBusy = false;
+
+		return false;
+	}
+
+	//------------------------------------------------------------------------------------------------
 	static void Print(ROOT_AER_ShellContext ctx, string text)
 	{
 		array<string> lines = {};

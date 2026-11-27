@@ -6,6 +6,46 @@ class ROOT_RCW_Op : Managed
 	string m_sSummary;				//!< What it does, for the confirmation
 	int m_iPlayerId;				//!< Operator
 	ref array<ROOT_RCW_Device> m_aDevices = {};
+	bool m_bHasPayer;				//!< A payer computer was set when the operation was built
+
+	//------------------------------------------------------------------------------------------------
+	//! Device type needs its object to run.
+	protected static bool NeedsEntity(ROOT_RCW_Device d)
+	{
+		switch (d.m_iType)
+		{
+			case ROOT_RCW_EType.DOOR:
+			case ROOT_RCW_EType.LIGHT:
+			case ROOT_RCW_EType.DRONE:
+			case ROOT_RCW_EType.VEHICLE:
+			case ROOT_RCW_EType.GPS:
+				return true;
+		}
+
+		return false;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Drops devices removed or destroyed since the operation was built (confirmation may come late).
+	//! Returns an error text when nothing is left or the paying computer is gone.
+	protected string Revalidate()
+	{
+		if (m_bHasPayer && !m_Payer)
+			return "Error: the paying computer is gone.";
+
+		ROOT_RCW_Registry r = ROOT_RCW_Registry.Get();
+		for (int i = m_aDevices.Count() - 1; i >= 0; i--)
+		{
+			ROOT_RCW_Device d = m_aDevices[i];
+			if (!d || r.FindKey(d.Key()) != d || (NeedsEntity(d) && !d.IsAlive()))
+				m_aDevices.Remove(i);
+		}
+
+		if (m_aDevices.IsEmpty())
+			return "Error: the device no longer exists.";
+
+		return "";
+	}
 
 	//------------------------------------------------------------------------------------------------
 	//! Runs the operation and returns the result lines.
@@ -18,6 +58,10 @@ class ROOT_RCW_Op : Managed
 	//! Checks the battery, runs, then consumes power. Returns the output text.
 	string Execute()
 	{
+		string invalid = Revalidate();
+		if (!invalid.IsEmpty())
+			return invalid;
+
 		if (!ROOT_RCW_Power.Has(m_Payer, m_fCost))
 			return string.Format("Error: insufficient power. Need %1 Wh, have %2.", ROOT_RCW_Util.Fmt(m_fCost), ROOT_RCW_Power.Battery(m_Payer));
 
@@ -163,10 +207,11 @@ class ROOT_RCW_CustomOp : ROOT_RCW_Op
 class ROOT_RCW_GridOp : ROOT_RCW_Op
 {
 	string m_sAction;
+	ref array<IEntity> m_aLights;	//!< Lights found when the operation was built
 
 	override string Run()
 	{
-		return ROOT_RCW_PowerGrid.Apply(m_aDevices[0], m_sAction);
+		return ROOT_RCW_PowerGrid.Apply(m_aDevices[0], m_sAction, m_aLights);
 	}
 }
 
@@ -187,6 +232,7 @@ class ROOT_RCW_Ops
 		op.m_iPlayerId = playerId;
 		op.m_fCost = cost;
 		op.m_Payer = ROOT_RCW_Power.Payer(caller, computers, d);
+		op.m_bHasPayer = op.m_Payer != null;
 		if (d)
 			op.m_aDevices.Insert(d);
 	}
@@ -469,7 +515,8 @@ class ROOT_RCW_Ops
 		ROOT_RCW_GridOp op = new ROOT_RCW_GridOp();
 		Base(op, caller, computers, playerId, d, ROOT_RCW_Power.Cost(d, ROOT_RCW_SettingsManager.Get().m_fPowerGridCost));
 		op.m_sAction = a;
-		op.m_sSummary = string.Format("Power grid #%1 (%2): %3, %4 lights affected.", d.m_iId, d.m_sName, a, ROOT_RCW_PowerGrid.Lights(d).Count());
+		op.m_aLights = ROOT_RCW_PowerGrid.Lights(d);
+		op.m_sSummary = string.Format("Power grid #%1 (%2): %3, %4 lights affected.", d.m_iId, d.m_sName, a, op.m_aLights.Count());
 		if (a == "overload")
 			op.m_sSummary += " OVERLOAD IS PERMANENT.";
 

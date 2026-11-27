@@ -3,6 +3,7 @@
 class ROOT_RCW_Doors
 {
 	protected static ref set<string> s_aLocked = new set<string>();	//!< Door entity refs, all machines
+	protected static ref map<IEntity, string> s_mRefs = new map<IEntity, string>();	//!< Door entity -> ref (doors do not move)
 
 	//------------------------------------------------------------------------------------------------
 	static void Find(IEntity building, notnull array<BaseDoorComponent> doors, array<IEntity> owners = null)
@@ -44,7 +45,17 @@ class ROOT_RCW_Doors
 	//! Door entity (owner of the door component) locked.
 	static bool IsLocked(IEntity doorEntity)
 	{
-		return doorEntity && s_aLocked.Contains(ROOT_RCW_Ref.Of(doorEntity));
+		if (!doorEntity || s_aLocked.IsEmpty())
+			return false;
+
+		string eref;
+		if (!s_mRefs.Find(doorEntity, eref))
+		{
+			eref = ROOT_RCW_Ref.Of(doorEntity);
+			s_mRefs.Set(doorEntity, eref);
+		}
+
+		return s_aLocked.Contains(eref);
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -177,6 +188,7 @@ class ROOT_RCW_Doors
 	static void Reset()
 	{
 		s_aLocked.Clear();
+		s_mRefs.Clear();
 	}
 }
 

@@ -56,16 +56,20 @@ class ROOT_RCW_PowerGrid
 	}
 
 	//------------------------------------------------------------------------------------------------
-	static string Apply(ROOT_RCW_Device d, string action)
+	//! lights: the grid's lights when already queried, null = query now.
+	static string Apply(ROOT_RCW_Device d, string action, array<IEntity> lights = null)
 	{
 		if (d.m_bDestroyed)
 			return "Error: power grid destroyed.";
 
-		array<IEntity> lights = Lights(d);
+		if (!lights)
+			lights = Lights(d);
+
 		bool on = action == "on";
 		foreach (IEntity e : lights)
 		{
-			ROOT_RCW_Lights.Set(e, on);
+			if (e)
+				ROOT_RCW_Lights.Set(e, on);
 		}
 
 		d.m_bOn = on;
@@ -87,7 +91,9 @@ class ROOT_RCW_PowerGrid
 				boom = DEFAULT_EXPLOSION;
 
 			ROOT_RCW_Custom.SpawnAt(boom, d.Pos());
-			return string.Format("Power grid #%1 overloaded: %2 lights destroyed, generator lost.", d.m_iId, lights.Count());
+			if (d.m_Entity)
+				ROOT_RCW_Vehicles.Destroy(d.m_Entity);
+			return string.Format("Power grid #%1 overloaded: %2 lights out, generator destroyed.", d.m_iId, lights.Count());
 		}
 
 		return string.Format("Power grid #%1 %2: %3 lights affected.", d.m_iId, action, lights.Count());

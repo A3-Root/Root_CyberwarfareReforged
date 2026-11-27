@@ -167,6 +167,12 @@ class ROOT_RCW_Listing
 	//! Powered computers and routers on the subnet of c: "hostname  ip  type".
 	static void Netscan(ROOT_AER_ComputerComponent c, notnull array<string> lines)
 	{
+		if (!c)
+		{
+			lines.Insert("Error: computer gone.");
+			return;
+		}
+
 		ROOT_AER_NetworkComponent self = c.GetNetwork();
 		if (!self || self.GetAddress().IsEmpty())
 		{
@@ -176,8 +182,14 @@ class ROOT_RCW_Listing
 
 		string subnet = ROOT_AER_Util.Subnet(self.GetAddress());
 		lines.Insert("Network " + subnet + ".0/24");
+		if (!c)
+			return;
+
 		foreach (ROOT_AER_DeviceComponent dev : ROOT_AER_Manager.Get().GetDevices())
 		{
+			if (!dev || !dev.GetOwner())
+				continue;
+
 			ROOT_AER_NetworkComponent n = ROOT_AER_NetworkComponent.Of(dev.GetOwner());
 			if (!n || n.GetAddress().IsEmpty() || ROOT_AER_Util.Subnet(n.GetAddress()) != subnet || !n.IsPowered())
 				continue;

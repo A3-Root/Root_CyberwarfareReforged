@@ -1,6 +1,6 @@
 # Settings
 
-Source order: RCW System module, mission header `m_ROOT_RCW_Settings`, `Configs/ROOT_RCW/Settings.conf`. Game Master: Power costs and settings (numeric keys).
+Source order: RCW System module, mission header `m_ROOT_RCW_Settings`, `Configs/ROOT_RCW/Settings.conf`. Game Master: Power costs (keys ending in _cost) and Settings (other keys).
 
 | Setting | Default | Key |
 |---|---|---|
