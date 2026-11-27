@@ -1,0 +1,9 @@
+GenericEntity {
+ ID "6AF741E811D50CE0"
+ components {
+  ROOT_RCW_ModuleComponent "{6AF741E811D50C1B}" {
+  }
+  Hierarchy "{6AF741E811D50CE6}" {
+  }
+ }
+}

@@ -1,0 +1,17 @@
+MetaFileClass {
+ Name "{11DC004A325B796D}Assets/ROOT_RCW/ROOT_RCW_GpsTracker/Data/AER_LED.emat"
+ Configurations {
+  EMATResourceClass PC {
+  }
+  EMATResourceClass XBOX_ONE : PC {
+  }
+  EMATResourceClass XBOX_SERIES : PC {
+  }
+  EMATResourceClass PS4 : PC {
+  }
+  EMATResourceClass PS5 : PC {
+  }
+  EMATResourceClass HEADLESS : PC {
+  }
+ }
+}

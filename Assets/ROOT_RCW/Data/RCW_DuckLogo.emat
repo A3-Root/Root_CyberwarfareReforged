@@ -1,0 +1,4 @@
+MatPBRBasic {
+ BCRMap "{A734900207360D16}Assets/ROOT_RCW/Data/Textures/RCW_DuckLogo_BCR.edds"
+ NMOMap "{678C7AE394DD0CBD}Assets/_SharedData/Plastic/ST_Plastic_Fine01_1m_NMO.edds"
+}

@@ -1,0 +1,57 @@
+GenericEntity : "{C95E11C60810F432}Prefabs/Items/Core/Item_Base.et" {
+ ID "6AF741E811D561B9"
+ components {
+  MeshObject "{6AF741E811D56A6B}" {
+   Object "{454E62F774B336BE}Assets/ROOT_RCW/ROOT_RCW_GpsTracker/ROOT_RCW_GpsTracker.xob"
+   Materials {
+    MaterialAssignClass "{6AF74AC711E34A11}" {
+     SourceMaterial "AER_Plastic_Olive"
+     AssignedMaterial "{EE23D17BA860D058}Assets/ROOT_AER/Data/AER_Plastic_Olive.emat"
+    }
+    MaterialAssignClass "{6AF74AC711E34AFE}" {
+     SourceMaterial "AER_Metal"
+     AssignedMaterial "{2F4E280681D4177D}Assets/ROOT_AER/Data/AER_Metal.emat"
+    }
+    MaterialAssignClass "{6AF74AC711E34AF7}" {
+     SourceMaterial "AER_LED"
+     AssignedMaterial "{36A9DC2B23547521}Assets/ROOT_AER/Data/AER_LED.emat"
+    }
+    MaterialAssignClass "{6AF74AC711E34ACC}" {
+     SourceMaterial "AER_Rubber"
+     AssignedMaterial "{DE2513B590625AA8}Assets/ROOT_AER/Data/AER_Rubber.emat"
+    }
+   }
+  }
+  ROOT_RCW_TrackerItemComponent "{6AF741E811D56A03}" {
+  }
+  RigidBody "{6AF741E811D56A14}" {
+   LayerPreset "ItemFireView"
+   Mass 0.02
+   ModelGeometry 1
+  }
+  SCR_EditableEntityComponent "{6AF741E811D56149}" : "{996046FE206C699A}Prefabs/Editor/Components/Default_SCR_EditableEntityComponent.ct" {
+   m_UIInfo SCR_EditableEntityUIInfo "{6AF741E811D56158}" {
+    Name "GPS Tracker (Root's Cyber Warfare)"
+    m_aAuthoredLabels {
+     ENTITYTYPE_OBJECT FACTION_NONE SIZE_XS THEME_MILITARY
+    }
+   }
+  }
+  SCR_PlaceableInventoryItemComponent "{6AF741E811D5611F}" {
+   Attributes SCR_ItemAttributeCollection "{6AF741E811D561E6}" {
+    ItemDisplayName UIInfo "{6AF741E811D561FB}" {
+     Name "GPS Tracker"
+     Description "Use: plant on the nearest vehicle or person, or sweep for trackers."
+    }
+    ItemPhysAttributes ItemPhysicalAttributes "{6AF741E811D561C5}" {
+     Weight 0.02
+     SizeSetupStrategy Manual
+     ItemDimensions 2 2 2
+     ItemVolume 10
+    }
+    m_Size SLOT_1x1
+    m_SlotType SLOT_LOADOUT_STORAGE
+   }
+  }
+ }
+}

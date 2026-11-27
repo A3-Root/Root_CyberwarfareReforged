@@ -1,0 +1,17 @@
+MetaFileClass {
+ Name "{63DC40FAE749BB34}Assets/ROOT_RCW/ROOT_RCW_Rubberducky/Data/RCW_DuckLogo.emat"
+ Configurations {
+  EMATResourceClass PC {
+  }
+  EMATResourceClass XBOX_ONE : PC {
+  }
+  EMATResourceClass XBOX_SERIES : PC {
+  }
+  EMATResourceClass PS4 : PC {
+  }
+  EMATResourceClass PS5 : PC {
+  }
+  EMATResourceClass HEADLESS : PC {
+  }
+ }
+}

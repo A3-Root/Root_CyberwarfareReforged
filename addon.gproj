@@ -1,0 +1,8 @@
+GameProject {
+ ID "RootCyberwarfareReforged"
+ GUID "6AF7375A047F51D9"
+ TITLE "RootCyberwarfareReforged"
+ Dependencies {
+  "6AF006170E8DA444" "58D0FB3206B6F859"
+ }
+}

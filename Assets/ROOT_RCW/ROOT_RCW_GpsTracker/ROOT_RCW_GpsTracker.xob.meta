@@ -1,0 +1,63 @@
+MetaFileClass {
+ Name "{454E62F774B336BE}Assets/ROOT_RCW/ROOT_RCW_GpsTracker/ROOT_RCW_GpsTracker.xob"
+ Configurations {
+  FBXResourceClass PC {
+   MaterialAssigns {
+    MaterialAssignClass "{6AF746F816DA9376}" {
+     SourceMaterial "AER_Plastic_Olive"
+     AssignedMaterial "{6A2A12530275D1F7}Assets/ROOT_RCW/ROOT_RCW_GpsTracker/Data/AER_Plastic_Olive.emat"
+    }
+    MaterialAssignClass "{6AF746F816DA9348}" {
+     SourceMaterial "AER_Metal"
+     AssignedMaterial "{8FFF72A5777A9A26}Assets/ROOT_RCW/ROOT_RCW_GpsTracker/Data/AER_Metal.emat"
+    }
+    MaterialAssignClass "{6AF746F816DA933D}" {
+     SourceMaterial "AER_LED"
+     AssignedMaterial "{11DC004A325B796D}Assets/ROOT_RCW/ROOT_RCW_GpsTracker/Data/AER_LED.emat"
+    }
+    MaterialAssignClass "{6AF746F816DA9338}" {
+     SourceMaterial "AER_Rubber"
+     AssignedMaterial "{55FFA47C621E7EBB}Assets/ROOT_RCW/ROOT_RCW_GpsTracker/Data/AER_Rubber.emat"
+    }
+   }
+   MeshParams {
+    MeshParam ROOT_RCW_GpsTracker {
+    }
+   }
+   GeometryParams {
+    GeometryParam UCX_ROOT_RCW_GpsTracker {
+     SurfaceProperties {
+      "{DFAD927815FE1E61}Common/Materials/Game/Gadgets/gadget_plastic.gamemat"
+     }
+     Mass 0
+     Margin 0
+    }
+   }
+   Common TXOCommonClass "{6AF746F816D7C3D3}" : "{0877E7C4BB2B2C9A}Configs/System/ResourceTypes/PC/MeshObjectCommon.conf" {
+   }
+   ApplicationVendor "Blender Foundation"
+   ApplicationName "Blender (stable FBX IO)"
+   ApplicationVersion "5.2.2 LTS"
+  }
+  FBXResourceClass XBOX_ONE : PC {
+   Common TXOCommonClass "{6AF746F816D7DD0E}" : "{9D5B6207F7628CE2}Configs/System/ResourceTypes/XBOX_ONE/MeshObjectCommon.conf" {
+   }
+  }
+  FBXResourceClass XBOX_SERIES : PC {
+   Common TXOCommonClass "{6AF746F816D7DDC7}" : "{DD9F02115C764647}Configs/System/ResourceTypes/XBOX_SERIES/MeshObjectCommon.conf" {
+   }
+  }
+  FBXResourceClass PS4 : PC {
+   Common TXOCommonClass "{6AF746F816D7DD91}" : "{53EC476BC921D99A}Configs/System/ResourceTypes/PS4/MeshObjectCommon.conf" {
+   }
+  }
+  FBXResourceClass PS5 : PC {
+   Common TXOCommonClass "{6AF746F816D7DC59}" : "{F62AA8E7B8EA9D26}Configs/System/ResourceTypes/PS5/MeshObjectCommon.conf" {
+   }
+  }
+  FBXResourceClass HEADLESS : PC {
+   Common TXOCommonClass "{6AF746F816D7DC03}" : "{3A5B3356978039E8}Configs/System/ResourceTypes/HEADLESS/MeshObjectCommon.conf" {
+   }
+  }
+ }
+}

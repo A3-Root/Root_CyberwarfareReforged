@@ -1,0 +1,18 @@
+GenericEntity {
+ ID "6AF741E811D51504"
+ components {
+  ROOT_RCW_SystemModuleComponent "{6AF741E811D51BC3}" {
+  }
+  SCR_EditableSystemComponent "{6AF741E811D51571}" : "{6FA0A85CFC5420AD}Prefabs/Editor/Components/Systems_SCR_EditableEntityComponent.ct" {
+   m_UIInfo SCR_EditableEntityUIInfo "{6AF741E811D51540}" {
+    Name "Cyber Warfare System"
+    Description "Mission-wide Cyber Warfare settings (Root's Cyber Warfare Reforged)"
+    m_Image "{DD5F23CBB1731598}UI/Textures/Editor/EditableEntities/Systems/EditableEntity_System_Base.edds"
+   }
+  }
+  RplComponent "{6AF741E811D51536}" {
+  }
+  Hierarchy "{6AF741E811D5150D}" {
+  }
+ }
+}

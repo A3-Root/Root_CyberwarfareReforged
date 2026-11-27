@@ -1,0 +1,31 @@
+GenericEntity : "{519E83E71D7102B8}Prefabs/ROOT_AER/Devices/Variants/ROOT_AER_UsbStick_Yellow.et" {
+ ID "6AF741E811D52B22"
+ components {
+  MeshObject "{6AF041BB1162BD23}" {
+   Object "{973F3708534F0909}Assets/ROOT_RCW/ROOT_RCW_Rubberducky/ROOT_RCW_Rubberducky.xob"
+   Materials {
+    MaterialAssignClass "{6AF74AC711E3364C}" {
+     SourceMaterial "RCW_DuckLogo"
+     AssignedMaterial "{B71CBE92E556F0F8}Assets/ROOT_RCW/Data/RCW_DuckLogo.emat"
+    }
+   }
+  }
+  ROOT_AER_UsbDriveComponent "{6AF041BB1162B7CC}" {
+   m_sPortProp "{2EF53BA82B5C6B96}Prefabs/ROOT_RCW/Items/ROOT_RCW_Rubberducky_Prop.et"
+  }
+  ROOT_RCW_RubberduckyComponent "{6AF741E811D52B68}" {
+  }
+  SCR_EditableEntityComponent "{6AF041BB1162B7AD}" {
+   m_UIInfo SCR_EditableEntityUIInfo "{6AF041BB1162B7BC}" {
+    Name "Rubber Ducky (Root's Cyber Warfare)"
+   }
+  }
+  SCR_PlaceableInventoryItemComponent "{5222EB4D0C73006B}" {
+   Attributes SCR_ItemAttributeCollection "{5222EB4D0A2B466B}" {
+    ItemDisplayName ROOT_AER_DeviceInventoryUIInfo "{5222EB4D07D865FA}" {
+     Name "Rubber Ducky"
+    }
+   }
+  }
+ }
+}

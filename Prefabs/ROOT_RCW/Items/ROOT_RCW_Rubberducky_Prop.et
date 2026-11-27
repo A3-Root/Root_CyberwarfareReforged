@@ -1,0 +1,14 @@
+GenericEntity : "{3CB164F06FC982E4}Prefabs/ROOT_AER/Devices/ROOT_AER_UsbStick_Prop.et" {
+ ID "6AF7472E11C9425E"
+ components {
+  MeshObject "{6AF041BB11629F38}" {
+   Object "{973F3708534F0909}Assets/ROOT_RCW/ROOT_RCW_Rubberducky/ROOT_RCW_Rubberducky.xob"
+   Materials {
+    MaterialAssignClass "{6AF74AC711E31790}" {
+     SourceMaterial "RCW_DuckLogo"
+     AssignedMaterial "{B71CBE92E556F0F8}Assets/ROOT_RCW/Data/RCW_DuckLogo.emat"
+    }
+   }
+  }
+ }
+}
