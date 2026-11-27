@@ -1,6 +1,6 @@
 # Root's Cyber Warfare Reforged
 
-Official port of Root's Cyber Warfare from Arma 3 to Arma Reforger by its lead developer. Hack doors, lights, vehicles, drones, databases, custom devices, GPS trackers and power grids from laptops of [Advanced Equipment Reforged](https://github.com/A3-Root/Advanced-Equipment-Reforged) (AER), through the armaOS terminal or the desktop.
+Official port of Root's Cyber Warfare from Arma 3 to Arma Reforger. Hack doors, lights, vehicles, drones, databases, custom devices, GPS trackers and power grids from laptops of [Advanced Equipment Reforged](https://github.com/A3-Root/Advanced-Equipment-Reforged) (AER), through the armaOS terminal or the desktop.
 
 ## Requirements
 
@@ -41,6 +41,4 @@ Arma Public License - Share Alike (APL-SA). See [LICENSE](LICENSE).
 
 ## Credits
 
-- Root - development
-- Mister Adrian - original Cyber Warfare mod
-- 77th JSOC - testing and feedback
+- Root (a. xMidnightSnowx / A3-Root)
